@@ -631,6 +631,13 @@
     $('cart-total-khr').textContent = fmtKhr(totals.totalKhr);
     $('cart-change-display').textContent = fmtKhr(totals.changeKhr) + ' (' + fmtUsd(totals.changeUsd) + ')';
     renderQrPaymentPanel(totals);
+
+    const mobileBar = $('mobile-cart-bar');
+    if (mobileBar) {
+      const showBar = state.cart.length > 0 && state.currentView === 'pos';
+      mobileBar.classList.toggle('hidden', !showBar);
+      $('mobile-cart-summary').textContent = totals.totalUnits + ' ឯកតា • ' + fmtKhr(totals.totalKhr) + ' (' + fmtUsd(totals.totalUsd) + ')';
+    }
   }
 
   function renderQrPaymentPanel(totals) {
@@ -820,11 +827,11 @@
     const badge = $('net-status-badge');
     if (!badge) return;
     if (navigator.onLine) {
-      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online';
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="hidden sm:inline">Online</span>';
     } else {
-      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
-      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline';
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="hidden sm:inline">Offline</span>';
     }
   }
 
@@ -1518,6 +1525,7 @@
         $('view-' + target).classList.remove('hidden');
 
         if (target === 'pos') $('pos-search-input').focus();
+        renderCart();
         if (target === 'inventory') renderInventory();
         if (target === 'reports') {
           if (!$('rep-date-input').value) {
@@ -1621,6 +1629,12 @@
     });
 
     $('checkout-btn').addEventListener('click', handleCheckout);
+    if ($('mobile-cart-bar')) {
+      $('mobile-cart-bar').addEventListener('click', function () {
+        const panel = $('pos-cart-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     // Hold / Recall
     $('hold-bill-btn').addEventListener('click', holdCurrentBill);

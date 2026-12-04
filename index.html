@@ -287,11 +287,11 @@
           <h2 class="text-lg font-bold text-slate-900">📦 គ្រប់គ្រងស្តុក និងទំនិញ (Inventory)</h2>
           <p class="text-xs text-slate-500">បន្ថែមទំនិញ, នាំចូលស្តុក (Stock-In) និងតាមដានទំនិញជិតអស់ស្តុក</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="inv-add-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ បន្ថែមទំនិញថ្មី</button>
-          <button id="inv-stockin-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">📥 ទិញចូលស្តុក (Stock-In)</button>
-          <button id="inv-export-low-btn" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium">⬇ Export ទំនិញជិតអស់</button>
-          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button id="inv-add-btn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium text-center">+ បន្ថែមទំនិញថ្មី</button>
+          <button id="inv-stockin-btn" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium text-center">📥 ទិញចូលស្តុក</button>
+          <button id="inv-export-low-btn" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium text-center">⬇ Export ជិតអស់</button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium cursor-pointer text-center">
             ⬆ Import CSV
             <input id="inv-import-csv" type="file" accept=".csv" class="hidden" />
           </label>
@@ -312,8 +312,8 @@
         <button id="inv-toggle-logs-btn" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">📜 ប្រវត្តិស្តុក (Logs)</button>
       </div>
 
-      <!-- Inventory Table -->
-      <div id="inv-table-wrap" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+      <!-- Inventory Table (PC / Tablet) -->
+      <div id="inv-table-wrap" class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
             <tr>
@@ -329,6 +329,9 @@
           <tbody id="inv-table-body" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
+
+      <!-- Inventory Mobile Cards (iPhone) -->
+      <div id="inv-mobile-cards" class="md:hidden space-y-2.5"></div>
 
       <!-- Stock Logs Table (hidden by default) -->
       <div id="stock-logs-wrap" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">

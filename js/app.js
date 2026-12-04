@@ -1015,6 +1015,7 @@
 
     if (filtered.length === 0) {
       tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">មិនមានទិន្នន័យទំនិញទេ</td></tr>';
+      if ($('inv-mobile-cards')) $('inv-mobile-cards').innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm">មិនមានទិន្នន័យទំនិញទេ</div>';
       return;
     }
 
@@ -1059,6 +1060,44 @@
         '</tr>'
       );
     }).join('');
+
+    const mobileCards = $('inv-mobile-cards');
+    if (mobileCards) {
+      mobileCards.innerHTML = filtered.map(function (p) {
+        const isLow = Number(p.stock_qty) <= Number(p.min_stock || 5);
+        const costUsd = Number(p.cost_price || 0);
+        const sellUsd = Number(p.sell_price || 0);
+        const thumb = p.image_url
+          ? '<img src="' + escapeHtml(p.image_url) + '" alt="" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200" loading="lazy" />'
+          : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">📦</div>';
+
+        return (
+          '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2.5">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                thumb +
+                '<div class="min-w-0">' +
+                  '<div class="font-semibold text-slate-900 text-sm truncate">' + escapeHtml(p.name) + '</div>' +
+                  '<div class="text-[11px] text-slate-400">' + escapeHtml(p.barcode) + ' • ' + escapeHtml(p.category) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ' + (isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700') + '">' +
+                p.stock_qty + ' ' + escapeHtml(p.unit || '') +
+              '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2 text-xs">' +
+              '<div><span class="text-slate-400">ថ្លៃដើម:</span> <strong class="text-slate-700">' + fmtKhr(roundKhr(costUsd * rate)) + '</strong> <span class="text-slate-400">(' + fmtUsd(costUsd) + ')</span></div>' +
+              '<div class="text-right"><span class="text-slate-400">លក់:</span> <strong class="text-emerald-600">' + fmtKhr(roundKhr(sellUsd * rate)) + '</strong> <span class="text-slate-400">(' + fmtUsd(sellUsd) + ')</span></div>' +
+            '</div>' +
+            '<div class="grid ' + (admin ? 'grid-cols-3' : 'grid-cols-2') + ' gap-2">' +
+              '<button type="button" data-stockin-pid="' + escapeHtml(p.id) + '" class="py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">+ ស្តុក</button>' +
+              '<button type="button" data-edit-pid="' + escapeHtml(p.id) + '" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">✏️ កែ</button>' +
+              (admin ? '<button type="button" data-del-pid="' + escapeHtml(p.id) + '" class="py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">🗑 លុប</button>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
   }
 
   function openProductModal(product) {
@@ -1678,7 +1717,7 @@
     $('pm-image-file').addEventListener('change', handleProductImageSelect);
     $('product-form').addEventListener('submit', saveProductSubmit);
 
-    $('inv-table-body').addEventListener('click', function (e) {
+    function handleInvActionClick(e) {
       const stockBtn = e.target.closest('[data-stockin-pid]');
       const editBtn = e.target.closest('[data-edit-pid]');
       const delBtn = e.target.closest('[data-del-pid]');
@@ -1690,7 +1729,9 @@
       } else if (delBtn) {
         deleteProductById(delBtn.getAttribute('data-del-pid'));
       }
-    });
+    }
+    $('inv-table-body').addEventListener('click', handleInvActionClick);
+    if ($('inv-mobile-cards')) $('inv-mobile-cards').addEventListener('click', handleInvActionClick);
 
     $('inv-stockin-btn').addEventListener('click', function () { openStockInModal(''); });
     $('close-stockin-modal').addEventListener('click', function () { $('stockin-modal').classList.add('hidden'); });

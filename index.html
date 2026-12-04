@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MOROKOT Mini POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="stylesheet" href="css/print.css" />
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col print-80mm">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white font-bold text-2xl flex items-center justify-center shadow">M</div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">MOROKOT Mini POS</h1>
+          <p class="text-xs text-slate-500">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងស្តុកទំនិញ</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ឈ្មោះគណនី (Username)</label>
+          <input id="login-username" type="text" required autocomplete="username" value="admin"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ពាក្យសម្ងាត់ (Password)</label>
+          <input id="login-password" type="password" required autocomplete="current-password" value="admin123"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+        </div>
+        <div id="login-api-wrap">
+          <label class="block text-xs font-medium text-slate-500 mb-1">Google Apps Script Web App URL (ទុកទទេសម្រាប់ Demo/Offline)</label>
+          <input id="login-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+        <div id="login-error" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <button id="login-submit-btn" type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md transition">
+          🔐 ចូលប្រព័ន្ធ (Login)
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+        <span>Default: admin / admin123</span>
+        <button id="demo-login-btn" type="button" class="text-emerald-600 hover:underline font-medium">ប្រើសាកល្បង (Offline Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP NAVBAR ==================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500 text-slate-950 font-bold text-lg flex items-center justify-center shrink-0">M</div>
+        <div>
+          <div id="nav-shop-name" class="font-bold text-sm sm:text-base leading-tight">MOROKOT Mini Mart</div>
+          <div class="text-[11px] text-slate-400">
+            <span id="nav-rate-badge">1$ = 4,100 ៛</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar order-3 lg:order-2 w-full lg:w-auto pt-1 lg:pt-0">
+        <button data-view="pos" class="nav-tab active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500 text-slate-950 whitespace-nowrap transition">
+          🛒 លក់ (POS)
+        </button>
+        <button data-view="inventory" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          📦 ស្តុក (Inventory)
+        </button>
+        <button data-view="reports" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          📊 របាយការណ៍ (Reports)
+        </button>
+        <button data-view="settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+          ⚙️ កំណត់ (Settings)
+        </button>
+      </nav>
+
+      <!-- Status & User -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button id="sync-queue-btn" title="Offline Sync Queue"
+          class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+          🔄 <span id="sync-queue-count">0</span>
+        </button>
+        <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online
+        </span>
+        <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg text-xs">
+          <span id="nav-user-name" class="font-medium text-slate-200">Admin</span>
+          <button id="logout-btn" title="ចាកចេញ (Logout)" class="text-slate-400 hover:text-rose-400 ml-1">⏻</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4">
+
+    <!-- ==================== VIEW 1: POS CHECKOUT ==================== -->
+    <section id="view-pos" class="view-section grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Search + Categories + Products Grid -->
+      <div class="lg:col-span-7 xl:col-span-8 space-y-3">
+        <!-- Search & Action Bar -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input id="pos-search-input" type="text" autofocus
+              placeholder="ស្កេន Barcode (ចុច Enter) ឬវាយឈ្មោះទំនិញ..."
+              class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm" />
+            <button id="pos-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">✕</button>
+          </div>
+          <button id="open-camera-btn" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium flex items-center gap-1.5 shrink-0 transition">
+            📷 <span>ស្កេនកាមេរ៉ា</span>
+          </button>
+          <button id="open-hold-btn" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium flex items-center gap-1.5 shrink-0 transition">
+            ⏸ <span>ព្យួរ (<span id="hold-count-badge">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="pos-categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Product Grid -->
+        <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Right: Cart & Checkout Panel -->
+      <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 lg:sticky lg:top-16 space-y-3">
+        <!-- Cart Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">កន្ត្រកទំនិញ (Cart)</h2>
+            <p id="cart-summary-meta" class="text-xs text-slate-500">0 មុខ • សរុប 0 ឯកតា</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="hold-bill-btn" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium transition">
+              ព្យួរវិក្កយបត្រ
+            </button>
+            <button id="clear-cart-btn" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">
+              លុបទាំងអស់
+            </button>
+          </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cart-items-container" class="max-h-[260px] overflow-y-auto divide-y divide-slate-100 pr-1">
+          <div class="py-10 text-center text-sm text-slate-400">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ</div>
+        </div>
+
+        <!-- Discount & Subtotal -->
+        <div class="pt-2 border-t border-slate-100 space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-600">បញ្ចុះតម្លៃ (Discount)</span>
+            <div class="flex items-center gap-1">
+              <input id="cart-discount-input" type="number" min="0" step="0.01" value="0"
+                class="w-20 px-2 py-1 text-right rounded-lg border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="cart-discount-type" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-sm outline-none">
+                <option value="usd">$</option>
+                <option value="pct">%</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-slate-600">
+            <span>សរុបរង (Subtotal)</span>
+            <span id="cart-subtotal-usd" class="font-medium text-slate-800">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Grand Total Box (USD + KHR) -->
+        <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">ទឹកប្រាក់ត្រូវបង់សរុប</div>
+            <div id="cart-total-usd" class="text-2xl font-bold text-emerald-400">$0.00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">ជាប្រាក់រៀល (KHR)</div>
+            <div id="cart-total-khr" class="text-xl font-bold text-amber-400">0 ៛</div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div>
+          <div class="text-xs font-medium text-slate-600 mb-1.5">វិធីទូទាត់ (Payment)</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-pay="Cash" class="pay-method-btn active py-2 px-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white border border-emerald-600 transition">💵 Cash</button>
+            <button type="button" data-pay="ABA KHQR" class="pay-method-btn py-2 px-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">ABA QR</button>
+            <button type="button" data-pay="ACLEDA" class="pay-method-btn py-2 px-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">ACLEDA</button>
+            <button type="button" data-pay="Wing" class="pay-method-btn py-2 px-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Wing</button>
+          </div>
+        </div>
+
+        <!-- Mixed Cash Inputs -->
+        <div id="cash-payment-fields" class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យ (USD $)</label>
+              <input id="paid-usd-input" type="number" min="0" step="0.01" placeholder="0.00"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យបន្ថែម (KHR ៛)</label>
+              <input id="paid-khr-input" type="number" min="0" step="100" placeholder="0"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Quick Cash Buttons -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-quick="exact" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ល្មម</button>
+            <button type="button" data-quick="5" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$5</button>
+            <button type="button" data-quick="10" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$10</button>
+            <button type="button" data-quick="20" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$20</button>
+          </div>
+
+          <!-- Change Box -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between text-sm">
+            <span class="text-emerald-800 font-medium">ប្រាក់អាប់ (Change):</span>
+            <span id="cart-change-display" class="font-bold text-emerald-700">$0.00 (0 ៛)</span>
+          </div>
+        </div>
+
+        <!-- Checkout & Print CTA -->
+        <button id="checkout-btn" type="button"
+          class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition">
+          🖨️ <span>គិតលុយ & ព្រីនវិក្កយបត្រ</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: INVENTORY & STOCK-IN ==================== -->
+    <section id="view-inventory" class="view-section hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">📦 គ្រប់គ្រងស្តុក និងទំនិញ (Inventory)</h2>
+          <p class="text-xs text-slate-500">បន្ថែមទំនិញ, នាំចូលស្តុក (Stock-In) និងតាមដានទំនិញជិតអស់ស្តុក</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="inv-add-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ បន្ថែមទំនិញថ្មី</button>
+          <button id="inv-stockin-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">📥 ទិញចូលស្តុក (Stock-In)</button>
+          <button id="inv-export-low-btn" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium">⬇ Export ទំនិញជិតអស់</button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">
+            ⬆ Import CSV
+            <input id="inv-import-csv" type="file" accept=".csv" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Inventory Filters -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap items-center gap-3">
+        <input id="inv-search-input" type="text" placeholder="ស្វែងរកតាមឈ្មោះ ឬ Barcode..."
+          class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="inv-cat-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+          <option value="ALL">ប្រភេទទាំងអស់</option>
+        </select>
+        <label class="inline-flex items-center gap-2 text-sm font-medium text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 cursor-pointer">
+          <input id="inv-low-only" type="checkbox" class="rounded text-rose-600" />
+          <span>ជិតអស់ស្តុក (Low Stock)</span>
+        </label>
+        <button id="inv-toggle-logs-btn" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">📜 ប្រវត្តិស្តុក (Logs)</button>
+      </div>
+
+      <!-- Inventory Table -->
+      <div id="inv-table-wrap" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3">ទំនិញ</th>
+              <th class="px-3 py-3">Barcode</th>
+              <th class="px-3 py-3">ប្រភេទ</th>
+              <th class="px-3 py-3 text-right">ថ្លៃដើម</th>
+              <th class="px-3 py-3 text-right">តម្លៃលក់</th>
+              <th class="px-3 py-3 text-right">ស្តុក</th>
+              <th class="px-3 py-3 text-center">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody id="inv-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Stock Logs Table (hidden by default) -->
+      <div id="stock-logs-wrap" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+        <div class="p-3 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="font-bold text-slate-800 text-sm">📜 ប្រវត្តិចេញ-ចូលស្តុក (Stock Logs)</h3>
+          <button id="refresh-logs-btn" class="text-xs text-emerald-600 hover:underline font-medium">↻ ទាញថ្មី</button>
+        </div>
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 uppercase border-b">
+            <tr>
+              <th class="px-3 py-2.5">ថ្ងៃម៉ោង</th>
+              <th class="px-3 py-2.5">ទំនិញ</th>
+              <th class="px-3 py-2.5">ប្រភេទ</th>
+              <th class="px-3 py-2.5 text-right">ប្រែប្រួល</th>
+              <th class="px-3 py-2.5 text-right">មុន → ក្រោយ</th>
+              <th class="px-3 py-2.5">យោង (Ref)</th>
+              <th class="px-3 py-2.5">អ្នកអនុវត្ត</th>
+            </tr>
+          </thead>
+          <tbody id="stock-logs-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DASHBOARD & REPORTS ==================== -->
+    <section id="view-reports" class="view-section hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">📊 របាយការណ៍លក់ និងវេន (Reports & Shift Summary)</h2>
+          <p class="text-xs text-slate-500">ចំណូល ចំណេញ ការបែងចែកតាមវិធីទូទាត់ និងទំនិញលក់ដាច់ Top 10</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="rep-date-input" type="date" class="px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+          <button id="rep-today-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-medium">ថ្ងៃនេះ</button>
+          <button id="rep-all-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-medium">ទាំងអស់</button>
+          <button id="rep-refresh-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">↻ ទាញទិន្នន័យ</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500">ចំណូលសរុប (Revenue)</div>
+          <div id="rep-kpi-revenue" class="text-2xl font-bold text-emerald-600 mt-1">$0.00</div>
+          <div id="rep-kpi-revenue-khr" class="text-xs text-slate-500 mt-0.5">0 ៛</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500">ចំណេញសុទ្ធ (Net Profit)</div>
+          <div id="rep-kpi-profit" class="text-2xl font-bold text-slate-900 mt-1">$0.00</div>
+          <div class="text-xs text-slate-400 mt-0.5">មិនរាប់បញ្ចូល VOIDED</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500">ចំនួនវិក្កយបត្រ (Orders)</div>
+          <div id="rep-kpi-orders" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div id="rep-kpi-voided" class="text-xs text-rose-500 mt-0.5">Voided: 0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500">ទំនិញជិតអស់ស្តុក</div>
+          <div id="rep-kpi-lowstock" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-0.5">stock_qty ≤ min_stock</div>
+        </div>
+      </div>
+
+      <!-- Payment Breakdown (Shift Summary) + Top 10 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">💳 សរុបតាមវិធីទូទាត់ (Shift Payment Breakdown)</h3>
+          <div id="rep-payment-breakdown" class="space-y-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">🏆 ទំនិញលក់ដាច់ Top 10</h3>
+          <div id="rep-top-products" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Sales History Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+        <div class="p-4 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900 text-sm">🧾 ប្រវត្តិវិក្កយបត្រលក់ (Sales History)</h3>
+        </div>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+            <tr>
+              <th class="px-4 py-3">លេខវិក្កយបត្រ</th>
+              <th class="px-3 py-3">ថ្ងៃម៉ោង</th>
+              <th class="px-3 py-3">អ្នកលក់</th>
+              <th class="px-3 py-3">ទូទាត់</th>
+              <th class="px-3 py-3 text-right">សរុប (USD / KHR)</th>
+              <th class="px-3 py-3 text-center">ស្ថានភាព</th>
+              <th class="px-3 py-3 text-center">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody id="rep-sales-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SETTINGS ==================== -->
+    <section id="view-settings" class="view-section hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">⚙️ ការកំណត់ប្រព័ន្ធ (Settings)</h2>
+        <form id="settings-form" class="space-y-3.5 text-sm">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Google Apps Script Web App URL</label>
+            <input id="set-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ឈ្មោះហាង (Shop Name)</label>
+              <input id="set-shop-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">លេខទូរស័ព្ទ (Phone)</label>
+              <input id="set-shop-phone" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">អាសយដ្ឋានហាង (Address)</label>
+            <input id="set-shop-address" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">អត្រាប្តូរប្រាក់ (1$ = ? KHR)</label>
+              <input id="set-exchange-rate" type="number" min="100" step="50" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ទំហំក្រដាសព្រីន (Thermal Width)</label>
+              <select id="set-printer-width" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="80mm">80mm (Standard Mart)</option>
+                <option value="58mm">58mm (Portable Bluetooth)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">ពាក្យជូនពរនៅបាតវិក្កយបត្រ (Receipt Footer)</label>
+            <input id="set-receipt-footer" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">💾 រក្សាទុកការកំណត់</button>
+            <button id="test-api-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">🔌 តេស្តការតភ្ជាប់</button>
+            <button id="setup-sheets-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium">🛠 បង្កើត Sheets ទាំង ៦</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Camera Scanner Modal -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-900">📷 ស្កេន Barcode តាមកាមេរ៉ា</h3>
+        <button id="close-camera-btn" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100 min-h-[240px]"></div>
+      <p class="text-xs text-slate-500 text-center">ដាក់កាមេរ៉ាឱ្យចំ Barcode ឬ QR Code របស់ទំនិញ</p>
+    </div>
+  </div>
+
+  <!-- Hold/Recall Bills Modal -->
+  <div id="hold-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-900">⏸ វិក្កយបត្រដែលបានព្យួរ (Held Bills)</h3>
+        <button id="close-hold-btn" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <div id="hold-bills-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-5 space-y-3 my-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="prod-modal-title" class="font-bold text-slate-900">បន្ថែមទំនិញថ្មី</h3>
+        <button id="close-prod-modal" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <form id="product-form" class="space-y-3 text-sm">
+        <input id="pm-id" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Barcode / SKU *</label>
+            <input id="pm-barcode" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ប្រភេទ (Category)</label>
+            <input id="pm-category" type="text" value="ទូទៅ" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ឈ្មោះទំនិញ *</label>
+          <input id="pm-name" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ឯកតា</label>
+            <input id="pm-unit" type="text" value="ដប" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ថ្លៃដើម ($)</label>
+            <input id="pm-cost" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">តម្លៃលក់ ($) *</label>
+            <input id="pm-price" type="number" step="0.01" min="0" required value="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ស្តុកបច្ចុប្បន្ន</label>
+            <input id="pm-stock" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ព្រមានស្តុកទាប (Min)</label>
+            <input id="pm-min" type="number" min="0" value="5" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">រូបភាពទំនិញ (Auto-resize 300×300px ទៅ Google Drive)</label>
+          <div class="flex items-center gap-2">
+            <input id="pm-image-url" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none" />
+            <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium cursor-pointer shrink-0">
+              📷 ជ្រើសរូប
+              <input id="pm-image-file" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="pm-image-status" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-prod-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">បោះបង់</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stock-In Modal -->
+  <div id="stockin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-900">📥 ទិញចូលស្តុក (Stock-In)</h3>
+        <button id="close-stockin-modal" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <form id="stockin-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ស្កេន Barcode ឬជ្រើសរើសទំនិញ</label>
+          <select id="si-product" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ចំនួននាំចូល (+)</label>
+            <input id="si-qty" type="number" min="1" required value="10" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ថ្លៃដើមថ្មី ($ បើមាន)</label>
+            <input id="si-cost" type="number" step="0.01" min="0" placeholder="រក្សាតម្លៃចាស់" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">កំណត់សម្គាល់ / លេខប័ណ្ណ</label>
+          <input id="si-note" type="text" placeholder="ឧ. PO-2026-01" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-stockin-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">បោះបង់</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-semibold">បញ្ចូលស្តុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Void Sale Modal -->
+  <div id="void-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-rose-700">⚠️ បោះបង់វិក្កយបត្រ (Void Sale)</h3>
+        <button id="close-void-modal" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <form id="void-form" class="space-y-3 text-sm">
+        <input id="void-sale-id" type="hidden" />
+        <p class="text-xs text-slate-600">វិក្កយបត្រ <strong id="void-sale-label"></strong> នឹងត្រូវប្តូរស្ថានភាពទៅជា <code>VOIDED</code> ហើយស្តុកទំនិញនឹងត្រូវបូកត្រឡប់វិញដោយស្វ័យប្រវត្តិ។</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">មូលហេតុនៃការបោះបង់ (Void Reason) *</label>
+          <input id="void-reason-input" type="text" required placeholder="ឧ. គិតលុយខុស / ភ្ញៀវដូរចិត្ត"
+            class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-void-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">បិទ</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">បញ្ជាក់ VOID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none safe-bottom"></div>
+
+  <!-- ==================== THERMAL RECEIPT PRINT AREA ==================== -->
+  <div id="receipt-print-area"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+/* Thermal Receipt Print Styles (58mm & 80mm) */
+
+#receipt-print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide entire app UI */
+  body > *:not(#receipt-print-area) {
+    display: none !important;
+  }
+
+  #receipt-print-area {
+    display: block !important;
+    margin: 0 auto !important;
+    padding: 3mm 2.5mm !important;
+    font-family: 'Kantumruy Pro', 'Courier New', monospace !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    box-sizing: border-box;
+  }
+
+  /* 58mm Thermal Paper */
+  body.print-58mm #receipt-print-area {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* 80mm Thermal Paper */
+  body.print-80mm #receipt-print-area {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+
+  .receipt-center {
+    text-align: center;
+  }
+
+  .receipt-shop-name {
+    font-size: 1.25em;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .receipt-divider {
+    border: none;
+    border-top: 1px dashed #000000;
+    margin: 5px 0;
+  }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0;
+  }
+
+  .receipt-table th,
+  .receipt-table td {
+    padding: 2px 0;
+    vertical-align: top;
+  }
+
+  .receipt-table th {
+    border-bottom: 1px dashed #000000;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .receipt-table td.num,
+  .receipt-table th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .receipt-total-box {
+    font-weight: 700;
+    font-size: 1.15em;
+    margin: 3px 0;
+  }
+
+  .receipt-void-stamp {
+    border: 2px solid #000;
+    padding: 2px 6px;
+    font-weight: 700;
+    text-align: center;
+    margin: 4px 0;
+    letter-spacing: 1px;
+  }
+
+  .receipt-footer {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.9em;
+  }
+}

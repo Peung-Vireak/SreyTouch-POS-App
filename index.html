@@ -208,15 +208,15 @@
           </div>
         </div>
 
-        <!-- Grand Total Box (USD + KHR) -->
+        <!-- Grand Total Box (KHR Primary + USD) -->
         <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between">
           <div>
-            <div class="text-xs text-slate-400">ទឹកប្រាក់ត្រូវបង់សរុប</div>
-            <div id="cart-total-usd" class="text-2xl font-bold text-emerald-400">$0.00</div>
+            <div class="text-xs text-slate-400">ទឹកប្រាក់ត្រូវបង់សរុប (KHR)</div>
+            <div id="cart-total-khr" class="text-2xl font-bold text-emerald-400">0 ៛</div>
           </div>
           <div class="text-right">
-            <div class="text-xs text-slate-400">ជាប្រាក់រៀល (KHR)</div>
-            <div id="cart-total-khr" class="text-xl font-bold text-amber-400">0 ៛</div>
+            <div class="text-xs text-slate-400">ជាប្រាក់ដុល្លារ (USD)</div>
+            <div id="cart-total-usd" class="text-xl font-bold text-amber-400">$0.00</div>
           </div>
         </div>
 
@@ -231,33 +231,33 @@
           </div>
         </div>
 
-        <!-- Mixed Cash Inputs -->
+        <!-- Mixed Cash Inputs (KHR Primary + USD) -->
         <div id="cash-payment-fields" class="space-y-2">
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យ (USD $)</label>
-              <input id="paid-usd-input" type="number" min="0" step="0.01" placeholder="0.00"
+              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យ (KHR ៛)</label>
+              <input id="paid-khr-input" type="number" min="0" step="100" placeholder="0"
                 class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យបន្ថែម (KHR ៛)</label>
-              <input id="paid-khr-input" type="number" min="0" step="100" placeholder="0"
+              <label class="block text-[11px] text-slate-500 mb-1">ភ្ញៀវឱ្យបន្ថែម (USD $)</label>
+              <input id="paid-usd-input" type="number" min="0" step="0.01" placeholder="0.00"
                 class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 
-          <!-- Quick Cash Buttons -->
+          <!-- Quick Cash Buttons (KHR) -->
           <div class="grid grid-cols-4 gap-1.5">
             <button type="button" data-quick="exact" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ល្មម</button>
-            <button type="button" data-quick="5" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$5</button>
-            <button type="button" data-quick="10" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$10</button>
-            <button type="button" data-quick="20" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$20</button>
+            <button type="button" data-quick="10000" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">10,000 ៛</button>
+            <button type="button" data-quick="20000" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">20,000 ៛</button>
+            <button type="button" data-quick="50000" class="quick-cash-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">50,000 ៛</button>
           </div>
 
           <!-- Change Box -->
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between text-sm">
             <span class="text-emerald-800 font-medium">ប្រាក់អាប់ (Change):</span>
-            <span id="cart-change-display" class="font-bold text-emerald-700">$0.00 (0 ៛)</span>
+            <span id="cart-change-display" class="font-bold text-emerald-700">0 ៛ ($0.00)</span>
           </div>
         </div>
 

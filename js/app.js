@@ -463,8 +463,8 @@
       const priceKhr = roundKhr(priceUsd * rate);
 
       const thumb = p.image_url
-        ? '<img src="' + escapeHtml(p.image_url) + '" alt="" class="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0" loading="lazy" />'
-        : '<div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-lg shrink-0">📦</div>';
+        ? '<img src="' + escapeHtml(p.image_url) + '" alt="" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-100" loading="lazy" />'
+        : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">📦</div>';
 
       return (
         '<button type="button" data-pid="' + escapeHtml(p.id) + '" ' +
@@ -478,8 +478,8 @@
             '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(p.barcode) + '</div>' +
           '</div>' +
           '<div class="flex items-baseline justify-between pt-1 border-t border-slate-50">' +
-            '<span class="font-bold text-emerald-600 text-sm sm:text-base">' + fmtUsd(priceUsd) + '</span>' +
-            '<span class="text-[11px] text-slate-500 font-medium">' + fmtKhr(priceKhr) + '</span>' +
+            '<span class="font-bold text-emerald-600 text-sm sm:text-base">' + fmtKhr(priceKhr) + '</span>' +
+            '<span class="text-[11px] text-slate-500 font-medium">' + fmtUsd(priceUsd) + '</span>' +
           '</div>' +
         '</button>'
       );
@@ -624,10 +624,10 @@
       }).join('');
     }
 
-    $('cart-subtotal-usd').textContent = fmtUsd(totals.subtotalUsd);
+    $('cart-subtotal-usd').textContent = fmtKhr(roundKhr(totals.subtotalUsd * totals.rate)) + ' (' + fmtUsd(totals.subtotalUsd) + ')';
     $('cart-total-usd').textContent = fmtUsd(totals.totalUsd);
     $('cart-total-khr').textContent = fmtKhr(totals.totalKhr);
-    $('cart-change-display').textContent = fmtUsd(totals.changeUsd) + ' (' + fmtKhr(totals.changeKhr) + ')';
+    $('cart-change-display').textContent = fmtKhr(totals.changeKhr) + ' (' + fmtUsd(totals.changeUsd) + ')';
     renderQrPaymentPanel(totals);
   }
 
@@ -1584,13 +1584,13 @@
       });
     });
 
-    // Quick Cash Buttons
+    // Quick Cash Buttons (KHR)
     document.querySelectorAll('.quick-cash-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const val = btn.getAttribute('data-quick');
         const totals = computeCartTotals();
-        $('paid-khr-input').value = '0';
-        $('paid-usd-input').value = val === 'exact' ? totals.totalUsd.toFixed(2) : val;
+        $('paid-usd-input').value = '0';
+        $('paid-khr-input').value = val === 'exact' ? String(totals.totalKhr) : val;
         renderCart();
       });
     });

@@ -24,7 +24,10 @@
     shop_address: 'Phnom Penh, Cambodia',
     exchange_rate: 4100,
     receipt_footer: 'សូមអរគុណ! Thank you for shopping!',
-    printer_width: '80mm'
+    printer_width: '80mm',
+    qr_aba_url: '',
+    qr_acleda_url: '',
+    qr_wing_url: ''
   };
 
   const SAMPLE_PRODUCTS = [
@@ -226,6 +229,7 @@
     if (state.session && state.session.user) {
       $('login-screen').classList.add('hidden');
       $('nav-user-name').textContent = state.session.user.full_name || state.session.user.username;
+      applyRolePermissions();
       bootAppData();
     } else {
       $('login-screen').classList.remove('hidden');
@@ -277,6 +281,7 @@
       saveJSON(STORAGE.SESSION, state.session);
       $('login-screen').classList.add('hidden');
       $('nav-user-name').textContent = res.user.full_name || res.user.username;
+      applyRolePermissions();
       toast('ចូលប្រព័ន្ធជោគជ័យ!', 'ok');
       bootAppData();
     } catch (err) {
@@ -300,6 +305,7 @@
     saveJSON(STORAGE.SESSION, state.session);
     $('login-screen').classList.add('hidden');
     $('nav-user-name').textContent = state.session.user.full_name;
+    applyRolePermissions();
     toast('កំពុងប្រើប្រាស់ក្នុងទម្រង់ Offline Demo', 'warn');
     bootAppData();
   }
@@ -358,6 +364,26 @@
     }
   }
 
+  function isAdmin() {
+    return state.session && state.session.user &&
+      String(state.session.user.role || '').toLowerCase() === 'admin';
+  }
+
+  function applyRolePermissions() {
+    const admin = isAdmin();
+    const roleEl = $('nav-user-role');
+    if (roleEl) roleEl.textContent = admin ? 'admin' : 'cashier';
+
+    const settingsTab = document.querySelector('[data-view="settings"]');
+    if (settingsTab) settingsTab.classList.toggle('hidden', !admin);
+
+    const profitCard = $('rep-profit-card');
+    if (profitCard) profitCard.classList.toggle('hidden', !admin);
+
+    const userCard = $('user-mgmt-card');
+    if (userCard) userCard.classList.toggle('hidden', !admin);
+  }
+
   function applySettingsToUI() {
     const s = state.settings;
     $('nav-shop-name').textContent = s.shop_name || 'ស្រី ទូច POS';
@@ -373,6 +399,9 @@
     if ($('set-exchange-rate')) $('set-exchange-rate').value = s.exchange_rate || 4100;
     if ($('set-printer-width')) $('set-printer-width').value = s.printer_width || '80mm';
     if ($('set-receipt-footer')) $('set-receipt-footer').value = s.receipt_footer || '';
+    if ($('set-qr-aba')) $('set-qr-aba').value = s.qr_aba_url || '';
+    if ($('set-qr-acleda')) $('set-qr-acleda').value = s.qr_acleda_url || '';
+    if ($('set-qr-wing')) $('set-qr-wing').value = s.qr_wing_url || '';
   }
 
   /* ==========================================================================
@@ -599,6 +628,32 @@
     $('cart-total-usd').textContent = fmtUsd(totals.totalUsd);
     $('cart-total-khr').textContent = fmtKhr(totals.totalKhr);
     $('cart-change-display').textContent = fmtUsd(totals.changeUsd) + ' (' + fmtKhr(totals.changeKhr) + ')';
+    renderQrPaymentPanel(totals);
+  }
+
+  function renderQrPaymentPanel(totals) {
+    const panel = $('qr-payment-panel');
+    if (!panel) return;
+    if (state.paymentMethod === 'Cash') {
+      panel.classList.add('hidden');
+      return;
+    }
+    panel.classList.remove('hidden');
+    $('qr-payment-title').textContent = 'ស្កេន ' + state.paymentMethod + ' ដើម្បីទូទាត់';
+    $('qr-amount-usd').textContent = fmtUsd(totals.totalUsd);
+    $('qr-amount-khr').textContent = fmtKhr(totals.totalKhr);
+
+    var qrUrl = '';
+    if (state.paymentMethod === 'ABA KHQR') qrUrl = state.settings.qr_aba_url;
+    else if (state.paymentMethod === 'ACLEDA') qrUrl = state.settings.qr_acleda_url;
+    else if (state.paymentMethod === 'Wing') qrUrl = state.settings.qr_wing_url;
+
+    const wrap = $('qr-payment-img-wrap');
+    if (qrUrl) {
+      wrap.innerHTML = '<img src="' + escapeHtml(qrUrl) + '" alt="Payment QR" class="w-40 h-40 object-contain rounded-xl border border-slate-200 bg-white p-1" />';
+    } else {
+      wrap.innerHTML = '<div class="text-[11px] text-slate-400 py-3">មិនទាន់បានដាក់រូប QR ទេ (អាច Upload ក្នុង Settings)</div>';
+    }
   }
 
   /* ==========================================================================
@@ -1355,7 +1410,7 @@
           '<td class="px-3 py-2.5 text-center">' + statusBadge + '</td>' +
           '<td class="px-3 py-2.5 text-center space-x-1 whitespace-nowrap">' +
             '<button type="button" data-reprint-sid="' + escapeHtml(s.id) + '" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs">🖨️ ព្រីន</button>' +
-            (!isVoid ? '<button type="button" data-void-sid="' + escapeHtml(s.id) + '" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">Void</button>' : '') +
+            (!isVoid && isAdmin() ? '<button type="button" data-void-sid="' + escapeHtml(s.id) + '" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">Void</button>' : '') +
           '</td>' +
         '</tr>'
       );
@@ -1661,7 +1716,10 @@
         shop_address: $('set-shop-address').value.trim(),
         exchange_rate: Number($('set-exchange-rate').value || 4100),
         printer_width: $('set-printer-width').value || '80mm',
-        receipt_footer: $('set-receipt-footer').value.trim()
+        receipt_footer: $('set-receipt-footer').value.trim(),
+        qr_aba_url: $('set-qr-aba').value.trim(),
+        qr_acleda_url: $('set-qr-acleda').value.trim(),
+        qr_wing_url: $('set-qr-wing').value.trim()
       };
       saveJSON(STORAGE.SETTINGS, state.settings);
       applySettingsToUI();
@@ -1709,6 +1767,116 @@
         }
       } catch (err) {
         toast('❌ Setup failed: ' + err.message, 'err');
+      }
+    });
+    // Change Password Events
+    $('open-change-pw-btn').addEventListener('click', function () {
+      $('change-pw-form').reset();
+      $('change-pw-modal').classList.remove('hidden');
+    });
+    $('close-pw-modal').addEventListener('click', function () { $('change-pw-modal').classList.add('hidden'); });
+    $('cancel-pw-modal').addEventListener('click', function () { $('change-pw-modal').classList.add('hidden'); });
+    $('change-pw-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const oldPw = $('cpw-old').value;
+      const newPw = $('cpw-new').value;
+      const confirmPw = $('cpw-confirm').value;
+      if (newPw !== confirmPw) {
+        return toast('ពាក្យសម្ងាត់ថ្មី និងបញ្ជាក់មិនដូចគ្នាទេ!', 'err');
+      }
+      if (!state.apiUrl) {
+        return toast('មិនអាចប្តូរពាក្យសម្ងាត់ក្នុងទម្រង់ Offline Demo បានទេ', 'warn');
+      }
+      try {
+        const [oldHash, newHash] = await Promise.all([sha256(oldPw), sha256(newPw)]);
+        const res = await apiPost('changePassword', { old_password_hash: oldHash, new_password_hash: newHash });
+        if (res.ok) {
+          $('change-pw-modal').classList.add('hidden');
+          toast('✅ ប្តូរពាក្យសម្ងាត់ជោគជ័យ!', 'ok');
+        } else {
+          toast('❌ ' + (res.error || 'Failed'), 'err');
+        }
+      } catch (err) {
+        toast('❌ Error: ' + err.message, 'err');
+      }
+    });
+
+    // QR Code Upload Helpers
+    [
+      ['set-qr-aba-file', 'set-qr-aba'],
+      ['set-qr-acleda-file', 'set-qr-acleda'],
+      ['set-qr-wing-file', 'set-qr-wing']
+    ].forEach(function (pair) {
+      const fileInput = $(pair[0]);
+      if (!fileInput) return;
+      fileInput.addEventListener('change', async function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        toast('កំពុង Upload រូប QR...', 'info');
+        try {
+          const resized = await resizeImageTo300(file);
+          if (!state.apiUrl) {
+            $(pair[1]).value = resized;
+            return toast('បានដាក់រូប QR (Local)', 'ok');
+          }
+          const res = await apiPost('uploadProductImage', {
+            base64: resized,
+            mimeType: 'image/jpeg',
+            filename: pair[1] + '_' + Date.now() + '.jpg'
+          });
+          if (res.ok && res.image_url) {
+            $(pair[1]).value = res.image_url;
+            toast('✅ Upload QR ជោគជ័យ! ចុចរក្សាទុកការកំណត់', 'ok');
+          } else {
+            toast('Upload failed: ' + (res.error || ''), 'err');
+          }
+        } catch (err) {
+          toast('Error: ' + err.message, 'err');
+        }
+      });
+    });
+
+    // User Management (Admin Only)
+    async function loadUsersList() {
+      const list = $('users-list');
+      if (!list || !isAdmin() || !state.apiUrl) return;
+      try {
+        const res = await apiPost('getUsers', {});
+        if (res.ok && Array.isArray(res.data)) {
+          list.innerHTML = res.data.map(function (u) {
+            return (
+              '<div class="py-2 flex items-center justify-between">' +
+                '<div><span class="font-semibold text-slate-800">' + escapeHtml(u.full_name) + '</span> <span class="text-xs text-slate-400">(@' + escapeHtml(u.username) + ')</span></div>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + (u.role === 'admin' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700') + '">' + escapeHtml(u.role) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    $('refresh-users-btn').addEventListener('click', loadUsersList);
+    $('user-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!state.apiUrl) return toast('ត្រូវការភ្ជាប់ Server ជាមុនសិន', 'warn');
+      const username = $('uf-username').value.trim();
+      const fullName = $('uf-fullname').value.trim();
+      const role = $('uf-role').value;
+      const pw = $('uf-password').value;
+      try {
+        const pwHash = pw ? await sha256(pw) : '';
+        const res = await apiPost('saveUser', { username: username, full_name: fullName, role: role, password_hash: pwHash });
+        if (res.ok) {
+          $('user-form').reset();
+          toast('✅ រក្សាទុកគណនី ' + username + ' រួចរាល់!', 'ok');
+          loadUsersList();
+        } else {
+          toast('❌ ' + (res.error || 'Failed'), 'err');
+        }
+      } catch (err) {
+        toast('❌ Error: ' + err.message, 'err');
       }
     });
   }

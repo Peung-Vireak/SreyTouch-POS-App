@@ -67,6 +67,12 @@ function doPost(e) {
     switch (action) {
       case 'login':
         return jsonResponse(handleLogin(payload));
+      case 'changePassword':
+        return jsonResponse(handleChangePassword(payload));
+      case 'getUsers':
+        return jsonResponse(handleGetUsers(payload));
+      case 'saveUser':
+        return jsonResponse(handleSaveUser(payload));
       case 'createSale':
         return jsonResponse(handleCreateSale(payload));
       case 'voidSale':
@@ -232,6 +238,84 @@ function requireSession(payload) {
     throw new Error('Unauthorized: Invalid or expired session_token. Please login again.');
   }
   return sess;
+}
+
+function requireAdmin(payload) {
+  const sess = requireSession(payload);
+  if (String(sess.role || '').toLowerCase() !== 'admin') {
+    throw new Error('Forbidden: Admin permission required.');
+  }
+  return sess;
+}
+
+function handleChangePassword(payload) {
+  const sess = requireSession(payload);
+  var oldHash = String(payload.old_password_hash || '').trim().toLowerCase();
+  var newHash = String(payload.new_password_hash || '').trim().toLowerCase();
+  if (!oldHash && payload.old_password) oldHash = sha256Hex(String(payload.old_password));
+  if (!newHash && payload.new_password) newHash = sha256Hex(String(payload.new_password));
+
+  if (!oldHash || !newHash) {
+    return { ok: false, error: 'Old and new password are required' };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
+  const data = sheet.getDataRange().getValues();
+  const idx = indexMap(data[0]);
+
+  for (var r = 1; r < data.length; r++) {
+    if (String(data[r][idx.username]).trim() === String(sess.username).trim()) {
+      if (String(data[r][idx.password_hash]).trim().toLowerCase() !== oldHash) {
+        return { ok: false, error: 'ពាក្យសម្ងាត់ចាស់មិនត្រឹមត្រូវទេ (Incorrect old password)' };
+      }
+      sheet.getRange(r + 1, idx.password_hash + 1).setValue(newHash);
+      return { ok: true, message: 'Password updated successfully' };
+    }
+  }
+  return { ok: false, error: 'User not found' };
+}
+
+function handleGetUsers(payload) {
+  requireAdmin(payload);
+  const users = getSheetObjects(SHEET_NAMES.USERS).map(function(u) {
+    return {
+      username: u.username,
+      role: u.role,
+      full_name: u.full_name
+    };
+  });
+  return { ok: true, data: users };
+}
+
+function handleSaveUser(payload) {
+  requireAdmin(payload);
+  const username = String(payload.username || '').trim();
+  const fullName = String(payload.full_name || username).trim();
+  const role = String(payload.role || 'cashier').toLowerCase() === 'admin' ? 'admin' : 'cashier';
+  var passwordHash = String(payload.password_hash || '').trim().toLowerCase();
+  if (!passwordHash && payload.password) passwordHash = sha256Hex(String(payload.password));
+
+  if (!username) return { ok: false, error: 'Username is required' };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
+  const data = sheet.getDataRange().getValues();
+  const idx = indexMap(data[0]);
+
+  for (var r = 1; r < data.length; r++) {
+    if (String(data[r][idx.username]).trim() === username) {
+      data[r][idx.role] = role;
+      data[r][idx.full_name] = fullName;
+      if (passwordHash) data[r][idx.password_hash] = passwordHash;
+      sheet.getRange(r + 1, 1, 1, data[0].length).setValues([data[r]]);
+      return { ok: true, updated: true, username: username };
+    }
+  }
+
+  if (!passwordHash) return { ok: false, error: 'Password is required for new user' };
+  sheet.appendRow([username, passwordHash, role, fullName]);
+  return { ok: true, created: true, username: username };
 }
 
 function cleanupExpiredSessions(props) {
@@ -426,7 +510,7 @@ function handleCreateSale(payload) {
 }
 
 function handleVoidSale(payload) {
-  const sess = requireSession(payload);
+  const sess = requireAdmin(payload);
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
     return { ok: false, error: 'Server busy. Please retry.' };
@@ -589,7 +673,7 @@ function handleUpdateProduct(payload) {
 }
 
 function handleDeleteProduct(payload) {
-  requireSession(payload);
+  requireAdmin(payload);
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { ok: false, error: 'Server busy' };
 
@@ -724,7 +808,10 @@ function getSettingsObject() {
     shop_address: 'Phnom Penh, Cambodia',
     exchange_rate: 4100,
     receipt_footer: 'សូមអរគុណ! Thank you for shopping!',
-    printer_width: '80mm'
+    printer_width: '80mm',
+    qr_aba_url: '',
+    qr_acleda_url: '',
+    qr_wing_url: ''
   };
   rows.forEach(function(r) {
     if (r.key) {
@@ -735,9 +822,9 @@ function getSettingsObject() {
 }
 
 function handleSaveSettings(payload) {
-  requireSession(payload);
+  requireAdmin(payload);
   const settings = payload.settings || payload;
-  const allowedKeys = ['shop_name', 'shop_phone', 'shop_address', 'exchange_rate', 'receipt_footer', 'printer_width'];
+  const allowedKeys = ['shop_name', 'shop_phone', 'shop_address', 'exchange_rate', 'receipt_footer', 'printer_width', 'qr_aba_url', 'qr_acleda_url', 'qr_wing_url'];
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);

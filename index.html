@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ស្រី ទូច POS</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ស្រី ទូច POS" />
+  <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -105,7 +112,9 @@
         </span>
         <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg text-xs">
           <span id="nav-user-name" class="font-medium text-slate-200">Admin</span>
-          <button id="logout-btn" title="ចាកចេញ (Logout)" class="text-slate-400 hover:text-rose-400 ml-1">⏻</button>
+          <span id="nav-user-role" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 uppercase">admin</span>
+          <button id="open-change-pw-btn" title="ប្តូរពាក្យសម្ងាត់" class="text-amber-300 hover:text-amber-200 ml-1 px-1">🔑</button>
+          <button id="logout-btn" title="ចាកចេញ (Logout)" class="text-rose-300 hover:text-rose-200 font-medium pl-1 border-l border-slate-700">⏻ ចាកចេញ</button>
         </div>
       </div>
     </div>
@@ -245,6 +254,15 @@
           </div>
         </div>
 
+        <!-- QR Payment Preview Panel (ABA KHQR / ACLEDA / Wing) -->
+        <div id="qr-payment-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-2">
+          <div id="qr-payment-title" class="text-xs font-bold text-slate-700">ស្កេនដើម្បីទូទាត់ (Scan QR)</div>
+          <div id="qr-payment-img-wrap" class="flex justify-center"></div>
+          <div class="text-xs text-slate-600">
+            សរុប: <strong id="qr-amount-usd" class="text-emerald-600">$0.00</strong> (<strong id="qr-amount-khr" class="text-slate-800">0 ៛</strong>)
+          </div>
+        </div>
+
         <!-- Checkout & Print CTA -->
         <button id="checkout-btn" type="button"
           class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition">
@@ -343,22 +361,22 @@
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="text-xs text-slate-500">ចំណូលសរុប (Revenue)</div>
           <div id="rep-kpi-revenue" class="text-2xl font-bold text-emerald-600 mt-1">$0.00</div>
           <div id="rep-kpi-revenue-khr" class="text-xs text-slate-500 mt-0.5">0 ៛</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="text-xs text-slate-500">ចំណេញសុទ្ធ (Net Profit)</div>
           <div id="rep-kpi-profit" class="text-2xl font-bold text-slate-900 mt-1">$0.00</div>
           <div class="text-xs text-slate-400 mt-0.5">មិនរាប់បញ្ចូល VOIDED</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="text-xs text-slate-500">ចំនួនវិក្កយបត្រ (Orders)</div>
           <div id="rep-kpi-orders" class="text-2xl font-bold text-slate-900 mt-1">0</div>
           <div id="rep-kpi-voided" class="text-xs text-rose-500 mt-0.5">Voided: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="text-xs text-slate-500">ទំនិញជិតអស់ស្តុក</div>
           <div id="rep-kpi-lowstock" class="text-2xl font-bold text-amber-600 mt-1">0</div>
           <div class="text-xs text-slate-400 mt-0.5">stock_qty ≤ min_stock</div>
@@ -367,11 +385,11 @@
 
       <!-- Payment Breakdown (Shift Summary) + Top 10 -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <h3 class="font-bold text-slate-900 text-sm mb-3">💳 សរុបតាមវិធីទូទាត់ (Shift Payment Breakdown)</h3>
           <div id="rep-payment-breakdown" class="space-y-2"></div>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div id="rep-profit-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <h3 class="font-bold text-slate-900 text-sm mb-3">🏆 ទំនិញលក់ដាច់ Top 10</h3>
           <div id="rep-top-products" class="space-y-2 text-sm"></div>
         </div>
@@ -441,11 +459,55 @@
             <input id="set-receipt-footer" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
+          <!-- QR Code Settings -->
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="font-semibold text-slate-800 text-xs uppercase tracking-wide">📱 រូបភាព QR Code ធនាគារ (សម្រាប់បង្ហាញពេលភ្ញៀវស្កេន)</div>
+            <div class="grid grid-cols-1 gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-20 text-xs font-medium text-slate-600 shrink-0">ABA KHQR</span>
+                <input id="set-qr-aba" type="url" placeholder="Link រូបភាព ABA QR..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs cursor-pointer shrink-0">📷 Upload<input id="set-qr-aba-file" type="file" accept="image/*" class="hidden" /></label>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-20 text-xs font-medium text-slate-600 shrink-0">ACLEDA</span>
+                <input id="set-qr-acleda" type="url" placeholder="Link រូបភាព ACLEDA QR..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs cursor-pointer shrink-0">📷 Upload<input id="set-qr-acleda-file" type="file" accept="image/*" class="hidden" /></label>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-20 text-xs font-medium text-slate-600 shrink-0">Wing</span>
+                <input id="set-qr-wing" type="url" placeholder="Link រូបភាព Wing QR..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs cursor-pointer shrink-0">📷 Upload<input id="set-qr-wing-file" type="file" accept="image/*" class="hidden" /></label>
+              </div>
+            </div>
+          </div>
+
           <div class="pt-2 flex flex-wrap gap-2">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">💾 រក្សាទុកការកំណត់</button>
             <button id="test-api-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">🔌 តេស្តការតភ្ជាប់</button>
             <button id="setup-sheets-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium">🛠 បង្កើត Sheets ទាំង ៦</button>
           </div>
+        </form>
+      </div>
+
+      <!-- User Management Card (Admin Only) -->
+      <div id="user-mgmt-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 mt-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">👥 គ្រប់គ្រងគណនីបុគ្គលិក (User Management)</h3>
+            <p class="text-xs text-slate-500">បន្ថែមគណនី Cashier ឬកំណត់ពាក្យសម្ងាត់ថ្មី (សម្រាប់តែ Admin)</p>
+          </div>
+          <button id="refresh-users-btn" type="button" class="text-xs text-emerald-600 hover:underline font-medium">↻ ទាញបញ្ជី</button>
+        </div>
+        <div id="users-list" class="divide-y divide-slate-100 text-sm"></div>
+        <form id="user-form" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+          <input id="uf-username" type="text" required placeholder="Username (ឧ. cashier2)" class="px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          <input id="uf-fullname" type="text" required placeholder="ឈ្មោះពេញ (ឧ. សុខា)" class="px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          <select id="uf-role" class="px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none">
+            <option value="cashier">Cashier (លក់ប៉ុណ្ណោះ)</option>
+            <option value="admin">Admin (សិទ្ធិពេញ)</option>
+          </select>
+          <input id="uf-password" type="password" placeholder="ពាក្យសម្ងាត់ថ្មី" class="px-3 py-2 rounded-lg border border-slate-200 outline-none" />
+          <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold">➕ បង្កើត / កែប្រែគណនី</button>
         </form>
       </div>
     </section>
@@ -594,6 +656,34 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancel-void-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">បិទ</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">បញ្ជាក់ VOID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="change-pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-900">🔑 ប្តូរពាក្យសម្ងាត់ (Change Password)</h3>
+        <button id="close-pw-modal" class="text-slate-500 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <form id="change-pw-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ពាក្យសម្ងាត់ចាស់ (Old Password) *</label>
+          <input id="cpw-old" type="password" required class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ពាក្យសម្ងាត់ថ្មី (New Password) *</label>
+          <input id="cpw-new" type="password" required minlength="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី (Confirm Password) *</label>
+          <input id="cpw-confirm" type="password" required minlength="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-pw-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">បោះបង់</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">រក្សាទុក</button>
         </div>
       </form>
     </div>

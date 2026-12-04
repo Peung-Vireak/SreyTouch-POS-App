@@ -463,23 +463,25 @@
       const priceKhr = roundKhr(priceUsd * rate);
 
       const thumb = p.image_url
-        ? '<img src="' + escapeHtml(p.image_url) + '" alt="" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-100" loading="lazy" />'
-        : '<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">📦</div>';
+        ? '<img src="' + escapeHtml(p.image_url) + '" alt="' + escapeHtml(p.name) + '" class="w-full h-24 sm:h-28 object-cover bg-slate-100" loading="lazy" />'
+        : '<div class="w-full h-24 sm:h-28 bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-3xl">📦</div>';
 
       return (
         '<button type="button" data-pid="' + escapeHtml(p.id) + '" ' +
-        'class="pos-product-card text-left bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-emerald-400 hover:shadow-md active:scale-[0.98] transition flex flex-col justify-between gap-2">' +
-          '<div class="flex items-start justify-between gap-2">' +
+        'class="pos-product-card group text-left bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:border-emerald-400 hover:shadow-md active:scale-[0.98] transition flex flex-col justify-between">' +
+          '<div class="relative w-full overflow-hidden">' +
             thumb +
-            '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ' + stockBadgeCls + '">ស្តុក ' + stock + '</span>' +
+            '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-sm backdrop-blur-sm ' + stockBadgeCls + '">ស្តុក ' + stock + '</span>' +
           '</div>' +
-          '<div>' +
-            '<div class="font-semibold text-slate-900 text-xs sm:text-sm line-clamp-2 leading-snug">' + escapeHtml(p.name) + '</div>' +
-            '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(p.barcode) + '</div>' +
-          '</div>' +
-          '<div class="flex items-baseline justify-between pt-1 border-t border-slate-50">' +
-            '<span class="font-bold text-emerald-600 text-sm sm:text-base">' + fmtKhr(priceKhr) + '</span>' +
-            '<span class="text-[11px] text-slate-500 font-medium">' + fmtUsd(priceUsd) + '</span>' +
+          '<div class="p-3 flex-1 flex flex-col justify-between gap-2 w-full">' +
+            '<div>' +
+              '<div class="font-semibold text-slate-900 text-xs sm:text-sm line-clamp-2 leading-snug">' + escapeHtml(p.name) + '</div>' +
+              '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(p.barcode) + '</div>' +
+            '</div>' +
+            '<div class="flex items-baseline justify-between pt-1.5 border-t border-slate-100">' +
+              '<span class="font-bold text-emerald-600 text-sm sm:text-base">' + fmtKhr(priceKhr) + '</span>' +
+              '<span class="text-[11px] text-slate-500 font-medium">' + fmtUsd(priceUsd) + '</span>' +
+            '</div>' +
           '</div>' +
         '</button>'
       );

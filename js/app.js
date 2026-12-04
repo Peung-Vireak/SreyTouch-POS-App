@@ -1011,23 +1011,43 @@
       return;
     }
 
+    const rate = Number(state.settings.exchange_rate || 4100);
+    const admin = isAdmin();
     tbody.innerHTML = filtered.map(function (p) {
       const isLow = Number(p.stock_qty) <= Number(p.min_stock || 5);
+      const costUsd = Number(p.cost_price || 0);
+      const sellUsd = Number(p.sell_price || 0);
+      const thumb = p.image_url
+        ? '<img src="' + escapeHtml(p.image_url) + '" alt="" class="w-9 h-9 rounded-lg object-cover bg-slate-100 shrink-0 border border-slate-200" loading="lazy" />'
+        : '<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm shrink-0">📦</div>';
+
       return (
         '<tr class="hover:bg-slate-50">' +
-          '<td class="px-4 py-2.5 font-medium text-slate-800">' + escapeHtml(p.name) + '</td>' +
+          '<td class="px-4 py-2.5">' +
+            '<div class="flex items-center gap-2.5">' +
+              thumb +
+              '<span class="font-medium text-slate-800">' + escapeHtml(p.name) + '</span>' +
+            '</div>' +
+          '</td>' +
           '<td class="px-3 py-2.5 text-slate-500 text-xs">' + escapeHtml(p.barcode) + '</td>' +
           '<td class="px-3 py-2.5 text-slate-600 text-xs">' + escapeHtml(p.category) + '</td>' +
-          '<td class="px-3 py-2.5 text-right text-slate-500">' + fmtUsd(p.cost_price) + '</td>' +
-          '<td class="px-3 py-2.5 text-right font-semibold text-emerald-600">' + fmtUsd(p.sell_price) + '</td>' +
+          '<td class="px-3 py-2.5 text-right text-slate-600">' +
+            '<div class="font-medium">' + fmtKhr(roundKhr(costUsd * rate)) + '</div>' +
+            '<div class="text-[11px] text-slate-400">' + fmtUsd(costUsd) + '</div>' +
+          '</td>' +
+          '<td class="px-3 py-2.5 text-right">' +
+            '<div class="font-semibold text-emerald-600">' + fmtKhr(roundKhr(sellUsd * rate)) + '</div>' +
+            '<div class="text-[11px] text-slate-400">' + fmtUsd(sellUsd) + '</div>' +
+          '</td>' +
           '<td class="px-3 py-2.5 text-right">' +
             '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + (isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700') + '">' +
               p.stock_qty + ' ' + escapeHtml(p.unit || '') +
             '</span>' +
           '</td>' +
           '<td class="px-3 py-2.5 text-center space-x-1 whitespace-nowrap">' +
+            '<button type="button" data-stockin-pid="' + escapeHtml(p.id) + '" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium">+ ស្តុក</button>' +
             '<button type="button" data-edit-pid="' + escapeHtml(p.id) + '" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs">កែ</button>' +
-            '<button type="button" data-del-pid="' + escapeHtml(p.id) + '" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">លុប</button>' +
+            (admin ? '<button type="button" data-del-pid="' + escapeHtml(p.id) + '" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">លុប</button>' : '') +
           '</td>' +
         '</tr>'
       );
@@ -1169,11 +1189,14 @@
     }
   }
 
-  function openStockInModal() {
+  function openStockInModal(preselectPid) {
     const sel = $('si-product');
     sel.innerHTML = state.products.map(function (p) {
       return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + ' (ស្តុក: ' + p.stock_qty + ')</option>';
     }).join('');
+    if (typeof preselectPid === 'string' && preselectPid) {
+      sel.value = preselectPid;
+    }
     $('stockin-modal').classList.remove('hidden');
   }
 
@@ -1642,9 +1665,12 @@
     $('product-form').addEventListener('submit', saveProductSubmit);
 
     $('inv-table-body').addEventListener('click', function (e) {
+      const stockBtn = e.target.closest('[data-stockin-pid]');
       const editBtn = e.target.closest('[data-edit-pid]');
       const delBtn = e.target.closest('[data-del-pid]');
-      if (editBtn) {
+      if (stockBtn) {
+        openStockInModal(stockBtn.getAttribute('data-stockin-pid'));
+      } else if (editBtn) {
         const p = state.products.find(function (x) { return x.id === editBtn.getAttribute('data-edit-pid'); });
         if (p) openProductModal(p);
       } else if (delBtn) {
@@ -1652,7 +1678,7 @@
       }
     });
 
-    $('inv-stockin-btn').addEventListener('click', openStockInModal);
+    $('inv-stockin-btn').addEventListener('click', function () { openStockInModal(''); });
     $('close-stockin-modal').addEventListener('click', function () { $('stockin-modal').classList.add('hidden'); });
     $('cancel-stockin-modal').addEventListener('click', function () { $('stockin-modal').classList.add('hidden'); });
     $('stockin-form').addEventListener('submit', submitStockIn);

@@ -42,8 +42,10 @@
     { id: 'PRD_00000012', barcode: '8850123400012', name: 'សូកូឡា KitKat 4F', category: 'នំចំណី', unit: 'ដុំ', cost_price: 0.75, sell_price: 1.10, stock_qty: 5, min_stock: 6, image_url: '', status: 'ACTIVE' }
   ];
 
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwHOdfPRMpeL0gd_85PyHJrTaz1Tl64xCAWisvJcSraasXj4GxcIi_4wk0W5sgTh1eyEA/exec';
+
   const state = {
-    apiUrl: localStorage.getItem(STORAGE.API_URL) || '',
+    apiUrl: localStorage.getItem(STORAGE.API_URL) || DEFAULT_API_URL,
     session: loadJSON(STORAGE.SESSION, null),
     settings: Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORAGE.SETTINGS, {})),
     products: loadJSON(STORAGE.PRODUCTS, []),

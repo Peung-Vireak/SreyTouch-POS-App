@@ -120,7 +120,7 @@ function setupDatabase() {
   const settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
   if (settingsSheet.getLastRow() <= 1) {
     const defaults = [
-      ['shop_name', 'MOROKOT Mini Mart'],
+      ['shop_name', 'ស្រី ទូច POS'],
       ['shop_phone', '012 345 678'],
       ['shop_address', 'Phnom Penh, Cambodia'],
       ['exchange_rate', '4100'],
@@ -719,7 +719,7 @@ function updateStockInternal(payload, logType) {
 function getSettingsObject() {
   const rows = getSheetObjects(SHEET_NAMES.SETTINGS);
   const obj = {
-    shop_name: 'MOROKOT Mini Mart',
+    shop_name: 'ស្រី ទូច POS',
     shop_phone: '012 345 678',
     shop_address: 'Phnom Penh, Cambodia',
     exchange_rate: 4100,

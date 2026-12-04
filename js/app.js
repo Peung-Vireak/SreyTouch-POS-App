@@ -19,7 +19,7 @@
   };
 
   const DEFAULT_SETTINGS = {
-    shop_name: 'MOROKOT Mini Mart',
+    shop_name: 'ស្រី ទូច POS',
     shop_phone: '012 345 678',
     shop_address: 'Phnom Penh, Cambodia',
     exchange_rate: 4100,
@@ -360,7 +360,7 @@
 
   function applySettingsToUI() {
     const s = state.settings;
-    $('nav-shop-name').textContent = s.shop_name || 'MOROKOT Mini Mart';
+    $('nav-shop-name').textContent = s.shop_name || 'ស្រី ទូច POS';
     $('nav-rate-badge').textContent = '1$ = ' + Number(s.exchange_rate || 4100).toLocaleString('en-US') + ' ៛';
 
     document.body.classList.remove('print-58mm', 'print-80mm');
@@ -1656,7 +1656,7 @@
       localStorage.setItem(STORAGE.API_URL, apiUrl);
 
       state.settings = {
-        shop_name: $('set-shop-name').value.trim() || 'MOROKOT Mini Mart',
+        shop_name: $('set-shop-name').value.trim() || 'ស្រី ទូច POS',
         shop_phone: $('set-shop-phone').value.trim(),
         shop_address: $('set-shop-address').value.trim(),
         exchange_rate: Number($('set-exchange-rate').value || 4100),

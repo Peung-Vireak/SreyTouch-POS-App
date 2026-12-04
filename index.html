@@ -102,20 +102,27 @@
       </nav>
 
       <!-- Status & User -->
-      <div class="flex items-center gap-2 order-2 lg:order-3">
+      <div class="flex items-center flex-wrap gap-2 order-2 lg:order-3">
         <button id="sync-queue-btn" title="Offline Sync Queue"
-          class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
           🔄 <span id="sync-queue-count">0</span>
         </button>
-        <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+        <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online
         </span>
-        <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg text-xs">
-          <span id="nav-user-name" class="font-medium text-slate-200">Admin</span>
-          <span id="nav-user-role" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 uppercase">admin</span>
-          <button id="open-change-pw-btn" title="ប្តូរពាក្យសម្ងាត់" class="text-amber-300 hover:text-amber-200 ml-1 px-1">🔑</button>
-          <button id="logout-btn" title="ចាកចេញ (Logout)" class="text-rose-300 hover:text-rose-200 font-medium pl-1 border-l border-slate-700">⏻ ចាកចេញ</button>
+        <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+          <span class="text-slate-400 text-xs">👤</span>
+          <span id="nav-user-name" class="font-semibold text-white text-xs sm:text-sm">Admin</span>
+          <span id="nav-user-role" class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold uppercase">admin</span>
         </div>
+        <button id="open-change-pw-btn" title="ប្តូរពាក្យសម្ងាត់"
+          class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <span>🔑</span><span class="hidden sm:inline">ប្តូរលេខសម្ងាត់</span>
+        </button>
+        <button id="logout-btn" title="ចាកចេញ (Logout)"
+          class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <span>⏻</span><span>ចាកចេញ</span>
+        </button>
       </div>
     </div>
   </header>

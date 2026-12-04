@@ -818,10 +818,10 @@
     const badge = $('net-status-badge');
     if (!badge) return;
     if (navigator.onLine) {
-      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online';
     } else {
-      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
       badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline';
     }
   }
